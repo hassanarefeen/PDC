@@ -50,7 +50,7 @@ def test_gpu_vector_sum(a, b):
     elapsed = 1e-9*(event.profile.end - event.profile.start)   
     print("GPU Kernel evaluation Time: {0} s".format(elapsed))   
     c_gpu = np.empty_like(a)  
-    cl._enqueue_read_buffer(queue, c_buffer, c_gpu).wait()  
+    cl.enqueue_copy(queue, c_gpu, c_buffer)  
     gpu_end_time = time()  
     print("GPU Time: {0} s".format(gpu_end_time - gpu_start_time))   
     return c_gpu   

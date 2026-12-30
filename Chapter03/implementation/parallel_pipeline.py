@@ -6,7 +6,7 @@ Flow:
   main --Pool.map--> squares are computed in parallel
   squares --Queue--> consumer processes print them
                      (Barrier: consumers start together, Lock: clean output)
-  Heartbeat (named daemon process) prints while the work runs
+  Heartbeat (named daemon process) starts first and prints while the work runs
   SlowTask (named process) is started and then terminate()d
 
 Runs on Windows (spawn) and Linux (fork).
@@ -48,10 +48,11 @@ def consumer(name, barrier, lock, queue):
             print(f"  [{name}] got squared value {item}", flush=True)
 
 
-def heartbeat():
+def heartbeat(lock):
     """Daemon process: it is stopped automatically when the main program exits."""
     for tick in range(1000):
-        print(f"  [Heartbeat] tick {tick}", flush=True)
+        with lock:
+            print(f"  [Heartbeat] tick {tick}", flush=True)
         time.sleep(0.5)
 
 
@@ -61,6 +62,12 @@ def slow_task():
 
 
 if __name__ == "__main__":
+    lock = mp.Lock()  # shared by every child process that prints
+
+    # Daemon: starts before the pipeline so that it runs alongside all the work
+    heart = mp.Process(name="Heartbeat", target=heartbeat, args=(lock,), daemon=True)
+    heart.start()
+
     # 1. Pipe: the producer sends numbers to the main process
     parent_conn, child_conn = mp.Pipe()
     producer = Producer(child_conn, count=10)
@@ -84,7 +91,6 @@ if __name__ == "__main__":
     # 3. Queue + Barrier + Lock: consumers print the results
     queue = mp.Queue()
     barrier = mp.Barrier(3)
-    lock = mp.Lock()
     consumers = [
         mp.Process(name=f"Consumer-{i}", target=consumer,
                    args=(f"Consumer-{i}", barrier, lock, queue))
@@ -99,11 +105,7 @@ if __name__ == "__main__":
     for c in consumers:
         c.join()
 
-    # 4. Daemon + terminate: background heartbeat, and a runaway task we kill
-    heart = mp.Process(name="Heartbeat", target=heartbeat, daemon=True)
-    heart.start()
-    time.sleep(1.2)  # let the heartbeat print a few ticks
-
+    # 4. terminate: a runaway task that we kill
     runaway = mp.Process(name="SlowTask", target=slow_task)
     runaway.start()
     print(f"{runaway.name} alive before terminate: {runaway.is_alive()}")

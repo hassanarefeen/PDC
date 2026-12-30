@@ -13,7 +13,7 @@ cuda.memcpy_htod(a_gpu, a)
 mod = SourceModule("""
   __global__ void doubles_matrix(float *a)
   {
-    int idx = threadIdx.x + threadIdx.y*4;
+    int idx = threadIdx.x + threadIdx.y*5;
     a[idx] *= 2;
   }
   """)

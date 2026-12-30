@@ -4,7 +4,7 @@ class OutcomesTest(unittest.TestCase):
 		def testPass(self):
 			return
 		def testFail(self):
-			self.failIf(True)
+			self.assertFalse(True)
 		def testError(self):
 			raise RuntimeError('test error!')
 			

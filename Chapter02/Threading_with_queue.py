@@ -1,4 +1,4 @@
-""""Thread synchronisation with queue"""
+"""Thread synchronisation with queue"""
 
 from threading import Thread
 from queue import Queue
@@ -30,6 +30,9 @@ class Consumer(Thread):
     def run(self):
         while True:
             item = self.queue.get()
+            if item is None:  # sentinel: no more items will arrive
+                self.queue.task_done()
+                break
             print('Consumer notify : %d popped from queue by %s'\
                   % (item, self.name))
             self.queue.task_done()
@@ -48,6 +51,8 @@ if __name__ == '__main__':
     t4.start()
 
     t1.join()
+    for _ in (t2, t3, t4):
+        queue.put(None)  # one sentinel per consumer
     t2.join()
     t3.join()
     t4.join()

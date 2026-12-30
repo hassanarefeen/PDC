@@ -1,8 +1,5 @@
-#testset.py
-from nose.tools import eq_
-import unittest	
+#testset1.py - run with: python -m pytest testset1.py
 
 
 def test_sum():
-    eq_(2+2,4)
-	
+    assert 2+2 == 4

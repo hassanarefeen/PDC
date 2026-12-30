@@ -88,7 +88,10 @@ def show_progress_message():
 
 def show_future_result(future):
     """Called automatically when a result Future is completed."""
-    print(f"[FUTURE CALLBACK] Result received: {future.result()}")
+    if future.exception() is not None:
+        print(f"[FUTURE CALLBACK] Job failed: {future.exception()}")
+    else:
+        print(f"[FUTURE CALLBACK] Result received: {future.result()}")
 
 
 # ------------------------------------------------------------
@@ -113,7 +116,8 @@ async def run_math_tasks(number, n, k):
     loop = asyncio.get_running_loop()
 
     loop.call_soon(show_start_message)
-    loop.call_later(0.5, show_progress_message)
+    # Every run takes at least 0.2 s, so this fires while the tasks are working.
+    loop.call_later(0.1, show_progress_message)
 
     jobs = [
         ("Sum 1..N", sum_first_n(number)),
@@ -192,7 +196,7 @@ def run_pool_comparison():
 # MAIN APPLICATION
 # ------------------------------------------------------------
 
-async def main():
+def main():
     print("=" * 52)
     print("             ASYNC MATH TASK RUNNER")
     print("=" * 52)
@@ -212,15 +216,16 @@ async def main():
         return
 
     print("\n========== ASYNC MATH RESULTS ==========")
-    results = await run_math_tasks(number, n, k)
+    # asyncio.run() creates, runs, and closes the event loop.
+    results = asyncio.run(run_math_tasks(number, n, k))
 
     print("\n========== FINAL REPORT ==========")
     for job_name, result in results:
         print(f"{job_name}: {result}")
 
+    # Blocking code: called after the event loop has closed, never inside it.
     run_pool_comparison()
 
 
 if __name__ == "__main__":
-    # asyncio.run() creates, runs, and closes the event loop.
-    asyncio.run(main())
+    main()

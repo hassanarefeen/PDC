@@ -1,56 +1,41 @@
-import os
 import time
 import threading
 import multiprocessing
 import random
- 
+
 NUM_WORKERS = 10
-size = 10000000
-out_list = list()
+SIZE = 1000000
+
 
 def do_something(count, out_list):
-	for i in range(count):
-		out_list.append(random.random())
-"""
-#Serial
-start_time = time.time()
-for _ in range(NUM_WORKERS):
-    do_something(size,out_list)
-end_time = time.time()
-print("Serial time=", end_time - start_time)
-"""
-
-#MultiThreading
-start_time = time.time()
-jobs = []
-for i in range(0, NUM_WORKERS):
-    thread = threading.Thread(target=do_something(size, out_list))
-    jobs.append(thread)
-for j in jobs:
-    j.start()
-    
-for j in jobs:
-    j.join()
-
-print ("List processing complete.")
-end_time = time.time()
-print("threading time=", end_time - start_time)
+    for i in range(count):
+        out_list.append(random.random())
 
 
-#MultiProcesses
-start_time = time.time()
-jobs = []
-for i in range(0, NUM_WORKERS):
-    process = multiprocessing.Process\
-              (target=do_something,args=(size,out_list))
-    jobs.append(process)
+def run_serial():
+    for _ in range(NUM_WORKERS):
+        do_something(SIZE, [])
 
-for j in jobs:
-    j.start()
 
-for j in jobs:
-    j.join()
+def run_workers(worker_class):
+    """Run do_something in NUM_WORKERS threads or processes, each with its own list."""
+    jobs = [worker_class(target=do_something, args=(SIZE, []))
+            for _ in range(NUM_WORKERS)]
+    for j in jobs:
+        j.start()
+    for j in jobs:
+        j.join()
 
-print ("List processing complete.")
-end_time = time.time()
-print("processes time=", end_time - start_time)
+
+def timed(label, func, *args):
+    start_time = time.perf_counter()
+    func(*args)
+    print("%s time= %.3f" % (label, time.perf_counter() - start_time))
+
+
+# The guard is required: with the "spawn" start method (Windows, macOS) every
+# child process imports this file again.
+if __name__ == "__main__":
+    timed("serial", run_serial)
+    timed("threading", run_workers, threading.Thread)
+    timed("processes", run_workers, multiprocessing.Process)

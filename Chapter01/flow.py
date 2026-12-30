@@ -20,7 +20,7 @@ sum = 0
 for val in numbers:
 	sum = sum+val
 
-# Output: The sum is 48
+# Output: The sum is 83
 print("The sum is", sum)
 
 

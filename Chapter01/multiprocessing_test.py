@@ -5,7 +5,7 @@ import multiprocessing
 
 if __name__ == "__main__":
     start_time = time.time()
-    size = 10000000   
+    size = 1000000   
     procs = 10   
     jobs = []
     for i in range(0, procs):

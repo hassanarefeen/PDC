@@ -29,6 +29,14 @@ if __name__ == "__main__":
                            comm.Create_cart( \
                                (grid_row, grid_column), \
                                periods=(True, True), reorder=True)
+    # Ranks that do not fit in the grid (e.g. the 5th of 5) get no communicator
+    if cartesian_communicator == MPI.COMM_NULL:
+        print("Process = %s is not part of the grid" % rank)
+        raise SystemExit(0)
+
+    # reorder=True may renumber the processes. The neighbours below are ranks in
+    # the new communicator, so report this process by its new rank as well.
+    rank = cartesian_communicator.rank
     my_mpi_row, my_mpi_col = \
                 cartesian_communicator.Get_coords\
                 ( cartesian_communicator.rank ) 

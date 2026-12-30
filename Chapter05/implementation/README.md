@@ -82,17 +82,15 @@ notifications, and the executor comparison results.
 
 ## 7. Important notes
 
-- The original Chapter 05 examples use older asyncio syntax such as
-  `@asyncio.coroutine` and `yield from`. This application uses modern
-  `async def`, `await`, `asyncio.create_task()`, and `asyncio.run()`.
-- The original `time.clock()` timing call is replaced by
-  `time.perf_counter()`.
+- The Chapter 05 examples were first written with `@asyncio.coroutine`,
+  `yield from` and `time.clock()`, which newer Python versions removed. They
+  are updated in this repository and use the same modern syntax as this
+  application.
 - The state machine is kept small and deterministic so its transitions are
   easy to understand and demonstrate.
 - Thread and process pool timings depend on the computer. A small workload
   may not run faster in parallel because starting workers has overhead.
-- This is an educational demonstration, not a production student-management
-  system.
+- This is an educational demonstration, not production code.
 
 ## 8. Suggested practical explanation
 

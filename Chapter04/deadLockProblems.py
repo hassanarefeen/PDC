@@ -2,6 +2,9 @@ from mpi4py import MPI
 
 comm=MPI.COMM_WORLD
 rank = comm.rank
+if comm.Get_size() < 6:
+    raise SystemExit("this example needs at least 6 processes: "
+                     "mpiexec -n 6 python deadLockProblems.py")
 print("my rank is %i" % (rank))
 
 if rank==1:

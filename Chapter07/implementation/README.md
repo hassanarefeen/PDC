@@ -25,7 +25,7 @@ The original example creates a Flask app, defines a route with `@app.route("/")`
 ## Project files
 
 ```text
-Chapter07_Student_Marks_Calculator/
+Chapter07/implementation/
 ├── dockerize.py       # Flask routes and marks calculation function
 ├── requirements.txt   # Python dependency
 ├── Dockerfile         # Instructions to build the container image

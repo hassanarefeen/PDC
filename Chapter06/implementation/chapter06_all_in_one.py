@@ -17,8 +17,15 @@ import sys
 import threading
 import time
 
-import Pyro4
-from celery import Celery
+# Celery and Pyro4 are optional: the socket mode works without them.
+try:
+    import Pyro4
+except ImportError:
+    Pyro4 = None
+try:
+    from celery import Celery
+except ImportError:
+    Celery = None
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TIME_PORT = 9999
@@ -31,7 +38,8 @@ THANK_YOU = b"->Thank you for connecting"
 
 def listen(port):
     server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    if os.name != "nt":  # on Windows this would let two programs share the port
+        server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     server.bind(("localhost", port))
     server.listen(5)
     return server
@@ -80,12 +88,14 @@ def socket_demo():
 
 # ---------- Celery ----------
 
-app = Celery("chapter06", broker=os.environ.get("BROKER_URL", "amqp://guest@localhost//"), backend="rpc://")
-
-
-@app.task(name="chapter06.add")  # explicit name: without it, running this file gives the task a __main__ name
 def add(x, y):
     return x + y
+
+
+if Celery is not None:
+    app = Celery("chapter06", broker=os.environ.get("BROKER_URL", "amqp://guest@localhost//"), backend="rpc://")
+    # explicit name: without it, running this file gives the task a __main__ name
+    add = app.task(name="chapter06.add")(add)
 
 
 def celery_demo():
@@ -96,7 +106,6 @@ def celery_demo():
 
 # ---------- Pyro4: remote object ----------
 
-@Pyro4.expose
 class Greeter(object):
     def hello(self, name):
         return f"hello {name}"
@@ -106,7 +115,7 @@ def pyro_service():
     print("== Pyro4 service ==")
     daemon = Pyro4.Daemon()
     ns = Pyro4.locateNS()
-    uri = daemon.register(Greeter())
+    uri = daemon.register(Pyro4.expose(Greeter)())
     ns.register("ch6.greeter", uri)
     print("Greeter registered; waiting for calls")
     daemon.requestLoop()
@@ -122,7 +131,6 @@ def pyro_client():
 NEXT_NODE = {"1": "2", "2": "3", "3": "1"}
 
 
-@Pyro4.expose
 class ChainNode(object):
     def __init__(self, name):
         self.name = name
@@ -142,7 +150,7 @@ class ChainNode(object):
 def chain_node(name):
     daemon = Pyro4.Daemon()
     ns = Pyro4.locateNS()
-    uri = daemon.register(ChainNode(name))
+    uri = daemon.register(Pyro4.expose(ChainNode)(name))
     ns.register("ch6.chain." + name, uri)
     print(f"chain node {name} ready, forwards to node {NEXT_NODE[name]}")
     daemon.requestLoop()
@@ -155,6 +163,10 @@ def chain_client():
 
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "socket"
+    if mode == "celery" and Celery is None:
+        sys.exit("this mode needs Celery: python -m pip install celery")
+    if mode in ("pyro-service", "pyro", "chain", "chain-client") and Pyro4 is None:
+        sys.exit("this mode needs Pyro4: python -m pip install pyro4")
     if mode == "socket":
         socket_demo()
     elif mode == "celery":

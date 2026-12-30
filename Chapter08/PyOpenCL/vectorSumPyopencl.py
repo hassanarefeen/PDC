@@ -4,8 +4,9 @@ import numpy.linalg as la
 
 vector_dimension = 100
 
-vector_a = np.random.randint(vector_dimension, size=vector_dimension)
-vector_b = np.random.randint(vector_dimension, size=vector_dimension)
+# int32 to match "int" in the kernel: NumPy's default integer is usually 64-bit
+vector_a = np.random.randint(vector_dimension, size=vector_dimension, dtype=np.int32)
+vector_b = np.random.randint(vector_dimension, size=vector_dimension, dtype=np.int32)
 
 platform = cl.get_platforms()[0]
 device = platform.get_devices()[0]

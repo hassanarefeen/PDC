@@ -20,21 +20,21 @@ class Order:
 
 
 class Statistics:
-    """Shared state protected by Lock and RLock."""
+    """Shared counters. One RLock guards all three, so a snapshot is consistent."""
 
     def __init__(self) -> None:
-        self.lock = threading.Lock()
         self.rlock = threading.RLock()
         self.created = 0
         self.cooked = 0
         self.served = 0
 
     def order_created(self) -> None:
-        with self.lock:
-            self.created += 1
+        with self.rlock:
+            self._increment("created")
 
     def _increment(self, attribute: str) -> None:
-        setattr(self, attribute, getattr(self, attribute) + 1)
+        with self.rlock:  # re-acquired by the thread that already holds it
+            setattr(self, attribute, getattr(self, attribute) + 1)
 
     def cooked_order(self) -> None:
         with self.rlock:
@@ -45,7 +45,7 @@ class Statistics:
             self._increment("served")
 
     def snapshot(self) -> tuple[int, int, int]:
-        with self.lock:
+        with self.rlock:
             return self.created, self.cooked, self.served
 
 
