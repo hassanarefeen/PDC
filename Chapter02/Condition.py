@@ -17,7 +17,7 @@ class Consumer(threading.Thread):
 
         with condition:
 
-            if len(items) == 0:
+            while len(items) == 0:
                 logging.info('no items to consume')
                 condition.wait()
 
@@ -40,7 +40,7 @@ class Producer(threading.Thread):
 
         with condition:
 
-            if len(items) == 10:
+            while len(items) == 10:
                 logging.info('items produced {}. Stopped'.format(len(items)))
                 condition.wait()
 

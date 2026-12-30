@@ -3,7 +3,7 @@ import unittest
 def raises_error(*args, **kwds):
     print (args, kwds)
     raise ValueError\
-        ('Valore non valido:'+ str(args)+ str(kwds))
+        ('Invalid value: '+ str(args)+ str(kwds))
 
 class ExceptionTest(unittest.TestCase):
     def testTrapLocally(self):
@@ -12,7 +12,7 @@ class ExceptionTest(unittest.TestCase):
         except ValueError:
             pass
         else:
-            self.fail('Non si vede ValueError')
+            self.fail('ValueError was not raised')
 
     def testFailUnlessRaises(self):
        self.assertRaises\

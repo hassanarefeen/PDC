@@ -13,13 +13,13 @@ while True :
     data=conn.recv(1024)
     print ('Server received',repr(data.decode()))
     filename='mytext.txt'
-    f =open(filename,'rb')
-    l =f.read(1024)
-    while (l):
-        conn.send(l)
-        print ('Sent',repr(l.decode()))
+    with open(filename,'rb') as f:
         l =f.read(1024)
-        f.close()
-        print ('Donesending')
-        conn.send('->Thank you for connecting'.encode())
-        conn.close()
+        while (l):
+            conn.sendall(l)
+            print ('Sent',repr(l))
+            l =f.read(1024)
+    # Only after the whole file has been sent
+    print ('Done sending')
+    conn.sendall('->Thank you for connecting'.encode())
+    conn.close()

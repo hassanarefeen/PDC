@@ -2,6 +2,9 @@ import asyncio
 import time
 import random
 
+# These are plain callbacks, not coroutines, so they cannot await. time.sleep()
+# stands for work that blocks the loop: no other callback can run meanwhile.
+
 def task_A(end_time, loop):
     print ("task_A called")
     time.sleep(random.randint(0, 5))
@@ -27,9 +30,12 @@ def task_C(end_time, loop):
         loop.stop()
 
 
-loop = asyncio.get_event_loop()
-end_loop = loop.time() + 60
-loop.call_soon(task_A, end_loop, loop)
-loop.run_forever()
-loop.close()
+if __name__ == '__main__':
+    loop = asyncio.new_event_loop()
+    end_loop = loop.time() + 60
+    loop.call_soon(task_A, end_loop, loop)
+    try:
+        loop.run_forever()
+    finally:
+        loop.close()
 

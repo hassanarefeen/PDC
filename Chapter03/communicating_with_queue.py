@@ -14,8 +14,11 @@ class producer(multiprocessing.Process):
             print ("Process Producer : item %d appended to queue %s"\
                    % (item,self.name))
             time.sleep(1)
-            print ("The size of queue is %s"\
-                   % self.queue.qsize())
+            try:
+                print ("The size of queue is %s" % self.queue.qsize())
+            except NotImplementedError:  # qsize() is not available on macOS
+                pass
+        self.queue.put(None)  # sentinel: no more items will arrive
        
 class consumer(multiprocessing.Process):
     def __init__(self, queue):
@@ -24,16 +27,15 @@ class consumer(multiprocessing.Process):
 
     def run(self):
         while True:
-            if (self.queue.empty()):
-                print("the queue is empty")
+            # get() blocks until an item arrives. Testing empty() instead is a
+            # race: the consumer could quit before the producer had started.
+            item = self.queue.get()
+            if item is None:
+                print("no more items")
                 break
-            else :
-                time.sleep(2)
-                item = self.queue.get()
-                print ('Process Consumer : item %d popped \
-                        from by %s \n'\
-                       % (item, self.name))
-                time.sleep(1)
+            print ('Process Consumer : item %d popped by %s \n'\
+                   % (item, self.name))
+            time.sleep(1.5)
 
 
 if __name__ == '__main__':

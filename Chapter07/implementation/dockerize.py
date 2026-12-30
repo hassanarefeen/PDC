@@ -52,7 +52,8 @@ PAGE = """<!doctype html>
 def calculate_result(student_name, marks):
     """Return total, percentage, and grade for three subject marks."""
     total = sum(marks)
-    percentage = total / 3
+    # Grade the rounded value, so the grade always matches the percentage shown.
+    percentage = round(total / 3, 2)
 
     if percentage >= 80:
         grade = "A"
@@ -68,7 +69,7 @@ def calculate_result(student_name, marks):
     return {
         "name": student_name,
         "total": round(total, 2),
-        "percentage": round(percentage, 2),
+        "percentage": percentage,
         "grade": grade,
     }
 
@@ -94,7 +95,8 @@ def calculate():
     except ValueError:
         return render_template_string(PAGE, values=values, result=None, error="Enter a valid number for every subject."), 400
 
-    if any(mark < 0 or mark > 100 for mark in marks):
+    # Written as "not in range" so that NaN, which float() accepts, is rejected too.
+    if any(not 0 <= mark <= 100 for mark in marks):
         return render_template_string(PAGE, values=values, result=None, error="Each subject mark must be between 0 and 100."), 400
 
     result = calculate_result(name, marks)

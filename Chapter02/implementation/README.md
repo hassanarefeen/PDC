@@ -52,14 +52,15 @@ Only three customers can hold tables at one time. A customer calls
 
 ### Lock
 
-`Statistics.lock` protects the number of created orders. The output lock also
-prevents messages from different threads from being mixed together.
+`output_lock` in `run_simulation()` prevents messages from different threads from
+being mixed together.
 
 ### RLock
 
-`Statistics.rlock` protects cooked and served counters. An `RLock` can be
-acquired more than once by the same thread, which makes it suitable for
-operations that may call other locked methods.
+`Statistics.rlock` protects the created, cooked and served counters. All three use
+the same lock, so `snapshot()` always returns a consistent set of values. An
+`RLock` can be acquired more than once by the same thread: `cooked_order()` holds
+it and then calls `_increment()`, which acquires it again.
 
 ### Condition
 

@@ -2,6 +2,9 @@ from mpi4py import MPI
 
 comm=MPI.COMM_WORLD
 rank = comm.rank
+if comm.Get_size() < 9:
+    raise SystemExit("this example needs at least 9 processes: "
+                     "mpiexec -n 9 python pointToPointCommunication.py")
 print("my rank is : " , rank)
 
 if rank==0:

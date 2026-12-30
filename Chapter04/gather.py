@@ -8,7 +8,7 @@ data = (rank+1)**2
 data = comm.gather(data, root=0)
 if rank == 0:
    print ("rank = %s " %rank +\
-          "...receiving data to other process")
+          "...receiving data from the other processes")
    for i in range(1,size):
 
       value = data[i]

@@ -1,5 +1,6 @@
-from math import *
-import nose
+# nose is abandoned and does not run on Python 3.12+, so these tests use pytest:
+#   python -m pytest nosetest.py testset.py testset1.py
+import pytest
 
 
 def add(num1, num2):
@@ -20,13 +21,14 @@ def test_add_floats():
     assert add(1.5, 2.5) == 4
     
 def test_add_strings():
-    nose.tools.assert_raises(AssertionError, add, 'paul', 'carol')
+    with pytest.raises(AssertionError):
+        add('paul', 'carol')
     
 def test_divide_integers_even():
     assert divide(2, 10) == 0.2
     
 def test_divide_integers_repetant():
-    nose.tools.assert_almost_equal(divide(1, 3), 0.33333333, 7)
+    assert divide(1, 3) == pytest.approx(0.33333333, abs=1e-7)
 
 if __name__ == '__main__':   
-    nose.run()
+    raise SystemExit(pytest.main([__file__]))

@@ -11,10 +11,9 @@ with open('received.txt','wb') as f:
         data=s.recv(1024)
         if not data:
             break
-        print ('Data=>',data.decode())
+        print ('Data=>',data)
          # write data to a file
         f.write(data)
-f.close()
 print ('Successfully get the file')
 s.close()
 print ('connection closed')

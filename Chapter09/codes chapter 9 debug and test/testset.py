@@ -1,11 +1,10 @@
-#testset.py
-from nose.tools import eq_
-import unittest	
+#testset.py - run with: python -m pytest testset.py
 
 
 class TestSuite:
-	def test_mult(self):
-		eq_(2*2,4)
-        
-	def ignored(self):
-		eq_(2*2,3)
+    def test_mult(self):
+        assert 2*2 == 4
+
+    # Not collected: the name does not start with "test"
+    def ignored(self):
+        assert 2*2 == 3

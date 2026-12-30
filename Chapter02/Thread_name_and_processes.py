@@ -8,7 +8,7 @@ class MyThreadClass (Thread):
       self.name = name
  
    def run(self):
-       print("ID of process running {}".format(self.name)) #, " is {} \n".format(os.getpid()))
+       print("ID of process running {} is {}".format(self.name, os.getpid()))
 
 def main():
     from random import randint

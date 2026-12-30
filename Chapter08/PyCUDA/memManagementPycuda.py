@@ -63,5 +63,5 @@ print ("-" * 80)
 print ("CPU-GPU difference:")
 print (c_cpu - c_gpu.get())
 
-np.allclose(c_cpu, c_gpu.get())
+assert np.allclose(c_cpu, c_gpu.get(), atol=1e-5)
 
